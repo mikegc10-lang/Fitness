@@ -417,6 +417,12 @@ nav button.on svg{transform:translateY(-1px) scale(1.08)}
 .ob-moti p.in{animation:moIn .5s ease both}
 @keyframes moIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes moFloat{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-4px) rotate(4deg)}}
+/* ---- estructura tipo app: solo el contenido se desplaza; encabezado y menú quedan fijos ---- */
+html,body{height:100%;overflow:hidden}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+header{position:relative;flex:none}
+#scroller{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+nav{position:relative;flex:none;bottom:auto}
 </style>
 </head>
 <body>
@@ -433,7 +439,7 @@ nav button.on svg{transform:translateY(-1px) scale(1.08)}
     <button class="sm" id="todayB">Hoy</button>
   </div>
 </header>
-<main id="app"></main>
+<div id="scroller"><main id="app"></main></div>
 <nav id="nav">
   <button data-t="hoy" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Hoy</button>
   <button data-t="entreno"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Entreno</button>
@@ -2172,6 +2178,9 @@ function maybeOnboard(){ if(!onb&&needsOnboard()) openOnboarding(false);
 
 /* ================= v7: la app es de cada quien + experiencia tipo app ================= */
 let tabAnim=false;
+// El desplazamiento vive en #scroller: las llamadas a scrollTo de la app lo mueven a él
+(function(){ const sc=()=>document.getElementById("scroller"); window.scrollTo=function(a,b){ const s=sc(); if(!s) return; if(a&&typeof a==="object") s.scrollTo(a); else s.scrollTo(a||0,b||0); };
+  Object.defineProperty(window,"scrollY",{configurable:true,get(){ const s=sc(); return s?s.scrollTop:0; }}); })();
 const AJ_ICON={"Perfil":"🙂","Apariencia":"🎨","Unidades":"📐","Mi semana":"📅","Fases y metas diarias":"🎯","Métricas personalizadas":"📊","Sesiones de fuerza":"🏋️","Otras actividades":"🎾","Tus datos":"💾","Instalar app":"📲"};
 const AJ_SUB={"Perfil":"Tu meta, medidas y datos","Apariencia":"Claro, oscuro o automático","Unidades":"kg o lb, cm o in","Mi semana":"Qué haces cada día","Fases y metas diarias":"Calorías, macros, sueño, agua y pasos","Métricas personalizadas":"Mide algo extra","Sesiones de fuerza":"Tus rutinas y ejercicios","Otras actividades":"Deportes y actividades","Tus datos":"Respaldo, exportar y Google Sheets","Instalar app":"Ponla en tu pantalla de inicio"};
 const AJ_ORDER=["Perfil","Mi semana","Sesiones de fuerza","Otras actividades","Fases y metas diarias","Apariencia","Unidades","Métricas personalizadas","Tus datos","Instalar app"];

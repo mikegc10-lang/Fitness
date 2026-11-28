@@ -14,7 +14,6 @@ Así abre como app, a pantalla completa, y funciona sin internet.
 
 ## Tus datos
 - Creas una cuenta con tu correo y contraseña: tu progreso se guarda en la nube (Supabase) y también en tu teléfono, así que funciona sin internet y lo recuperas si cambias de celular.
-- Dentro de la app solo tú ves tus datos. Quien administra Mi Tracker puede consultarlos para mejorarla; nunca se venden ni se comparten.
 - También puedes usarla sin cuenta: entonces todo vive solo en tu teléfono.
 - Haz un respaldo de vez en cuando: ⚙️ → Tus datos → Respaldo JSON.
 - Para cambiar tu meta: ⚙️ → 🎯 Mi meta.

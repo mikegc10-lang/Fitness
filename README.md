@@ -85,3 +85,6 @@ Luego haz el paso 6 de arriba.
 3. Con esa hoja puedes practicar análisis de datos: tablas dinámicas, gráficas, o conectarla a Looker Studio (gratis) o Power BI.
 
 Tus datos siempre viven primero en el teléfono. Sheets es una copia, y el respaldo JSON sirve para restaurarlos.
+
+## Compartir con otras personas
+Manda el mismo link de GitHub Pages. La primera vez que alguien lo abre en su teléfono aparece un asistente de 6 pasos (nombre, medidas, meta, entrenamiento, pasos y duración del plan) que calcula sus calorías, macros, semana de entreno y metas diarias. Cada teléfono guarda sus propios datos: nadie ve los de nadie. Para rehacer la meta: ⚙️ Ajustes → Perfil → "Rehacer mi meta paso a paso".

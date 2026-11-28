@@ -394,6 +394,11 @@ nav button.on svg{transform:translateY(-1px) scale(1.08)}
 .aj-closed .aj-body{display:none}
 @keyframes ajOpen{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 .card.aj+.card.aj{margin-top:8px}
+.au-logo{width:76px;height:76px;margin:26px auto 6px;border-radius:24px;background:linear-gradient(135deg,var(--ac),var(--cyan));display:grid;place-items:center;font-size:38px;box-shadow:0 10px 30px color-mix(in srgb,var(--ac) 35%,transparent);animation:obPop .6s cubic-bezier(.2,1.6,.4,1) both}
+.au-seg{margin:6px 0 14px}
+.au-msg{min-height:20px;margin-top:8px;font-size:13px;color:var(--bad)}
+.au-skip{display:block;width:100%;margin-top:14px;border:0;background:transparent;color:var(--mut);font-size:13.5px;text-decoration:underline}
+.ac-row{display:flex;align-items:center;gap:10px}.ac-row>div{flex:1;min-width:0}.ac-row b{display:block;overflow:hidden;text-overflow:ellipsis}.ac-row span{display:block;font-size:12.5px;color:var(--mut)}.ac-ok{font-size:24px}
 </style>
 </head>
 <body>
@@ -578,8 +583,8 @@ const Store={
   subscribe(onData){
     let first=true; const timer=setTimeout(()=>{ setSync("sin conexión · guardado aquí",false); if(this.ready===false){ this.ready=true; onData(); } },10000);
     this.col().onSnapshot(snap=>{
-      if(!snap.metadata.fromCache){ clearTimeout(timer); setSync("nube ✓",true); if(this.ready===false){ this.ready=true; changed=true; } }
       let changed=false;
+      if(!snap.metadata.fromCache){ clearTimeout(timer); setSync("nube ✓",true); if(this.ready===false){ this.ready=true; changed=true; } }
       snap.docs.forEach(d=>{ const data=d.data(); if(!data||this.dirty.has(d.id)) return;
         if(d.id==="config"){ this.config=mergeConfig(data); changed=true; }
         else if(d.id.startsWith("d")){ const k=d.id.slice(1); if(JSON.stringify(this.days[k])!==JSON.stringify(data)){ this.days[k]=clone(data); changed=true; } } });
@@ -2108,7 +2113,7 @@ const AJ_SUB={"Perfil":"Tu meta, medidas y datos","Apariencia":"Claro, oscuro o 
 const AJ_ORDER=["Perfil","Mi semana","Sesiones de fuerza","Otras actividades","Fases y metas diarias","Apariencia","Unidades","Métricas personalizadas","Tus datos","Instalar app"];
 const ajOpen=new Set();
 function enhanceAjustes(){
-  if(tab!=="ajustes") return; const app=$("#app"); const cards=[...app.querySelectorAll(":scope > .card")];
+  if(tab!=="ajustes") return; const app=$("#app"); if(typeof accountCard==="function"){ app.insertAdjacentHTML("afterbegin",accountCard()); bindAccount(); } const cards=[...app.querySelectorAll(":scope > .card")];
   const keyOf=card=>{ const h=card.querySelector(":scope > h2"); return h?h.textContent.trim():null; };
   cards.sort((a,b)=>{ const ia=AJ_ORDER.indexOf(keyOf(a)), ib=AJ_ORDER.indexOf(keyOf(b)); return (ia<0?99:ia)-(ib<0?99:ib); }).forEach(c=>app.appendChild(c));
   const p=Store.config.profile||{}; const first=(p.name||"").trim().split(" ")[0];
@@ -2134,6 +2139,143 @@ function afterRender(){
   let last=0; document.addEventListener("touchend",e=>{ const now=Date.now(); const t=e.target; if(now-last<320&&!(t.closest&&t.closest("input,textarea,select,[contenteditable]"))) e.preventDefault(); last=now; },{passive:false});
   document.addEventListener("dblclick",e=>e.preventDefault(),{passive:false});
 })();
+
+/* ================= v8: cuentas y base de datos (Supabase) ================= */
+const SB_URL=window.SB_URL_OVERRIDE||"https://jruljjdykdlqupztdsyn.supabase.co";
+const SB_KEY="sb_publishable_Gf6BcCihbbRTxGM4K4NH8A_vR52KoTt";
+const SB_LS="mt_sb_session", SB_DIRTY="mt_sb_dirty", SB_SKIP="mt_sb_sin_cuenta";
+const inClaudeFrame=()=>!!(window.claude&&typeof window.claude.use==="function");
+
+const Cloud={
+  session:null, dirty:new Set(), timer:null, busy:false, fails:0, lastOk:null, pulling:false,
+  enabled(){ return !inClaudeFrame()&&!!SB_URL&&!!SB_KEY; },
+  load(){ try{ this.session=JSON.parse(localStorage.getItem(SB_LS)||"null"); }catch(e){} try{ (JSON.parse(localStorage.getItem(SB_DIRTY)||"[]")).forEach(x=>this.dirty.add(x)); }catch(e){} },
+  saveSession(){ try{ this.session?localStorage.setItem(SB_LS,JSON.stringify(this.session)):localStorage.removeItem(SB_LS); }catch(e){} },
+  saveDirty(){ try{ localStorage.setItem(SB_DIRTY,JSON.stringify([...this.dirty])); }catch(e){} },
+  skipped(){ try{ return localStorage.getItem(SB_SKIP)==="1"; }catch(e){ return false; } },
+  setSkip(v){ try{ v?localStorage.setItem(SB_SKIP,"1"):localStorage.removeItem(SB_SKIP); }catch(e){} },
+  needsLogin(){ return this.enabled()&&!this.session&&!this.skipped(); },
+  email(){ return this.session&&this.session.user&&this.session.user.email; },
+
+  async auth(path,body){
+    const r=await fetch(SB_URL+"/auth/v1/"+path,{method:"POST",headers:{apikey:SB_KEY,"Content-Type":"application/json"},body:JSON.stringify(body)});
+    const j=await r.json().catch(()=>({})); if(!r.ok) throw Object.assign(new Error(j.msg||j.error_description||j.message||("Error "+r.status)),{status:r.status,code:j.error_code||j.code});
+    return j;
+  },
+  keep(j){ this.session={access_token:j.access_token,refresh_token:j.refresh_token,expires_at:Date.now()+((j.expires_in||3600)-60)*1000,user:{id:j.user&&j.user.id,email:j.user&&j.user.email}}; this.saveSession(); },
+  async signUp(email,password){ const j=await this.auth("signup",{email,password}); if(!j.access_token) throw Object.assign(new Error("confirm"),{code:"confirm"}); this.keep(j); },
+  async signIn(email,password){ this.keep(await this.auth("token?grant_type=password",{email,password})); },
+  async token(){
+    if(!this.session) throw Object.assign(new Error("sin sesión"),{status:401});
+    if(Date.now()>this.session.expires_at){
+      try{ this.keep(await this.auth("token?grant_type=refresh_token",{refresh_token:this.session.refresh_token})); }
+      catch(e){ if(e.status===400||e.status===401){ this.session=null; this.saveSession(); setSync("vuelve a entrar",false); } throw e; } }
+    return this.session.access_token;
+  },
+  async rest(method,path,body,extra){
+    const t=await this.token();
+    const r=await fetch(SB_URL+"/rest/v1/"+path,{method,headers:Object.assign({apikey:SB_KEY,Authorization:"Bearer "+t,"Content-Type":"application/json"},extra||{}),body:body?JSON.stringify(body):undefined});
+    if(!r.ok){ const j=await r.json().catch(()=>({})); throw Object.assign(new Error(j.message||("Error "+r.status)),{status:r.status}); }
+    return r.status===204?null:r.json().catch(()=>null);
+  },
+
+  mark(id){ if(!this.session) return; this.dirty.add(id); this.saveDirty(); clearTimeout(this.timer); this.timer=setTimeout(()=>this.flush(),900); setSync("guardando…",true); },
+  async flush(){
+    if(!this.session||this.busy||!this.dirty.size) return; if(navigator.onLine===false){ setSync("sin conexión · guardado aquí",false); return; }
+    this.busy=true; const ids=[...this.dirty];
+    try{
+      if(ids.includes("config")) await this.rest("POST","perfiles?on_conflict=user_id",[{config:Store.config}],{Prefer:"resolution=merge-duplicates,return=minimal"});
+      const ups=[], dels=[]; ids.filter(x=>x!=="config").forEach(id=>{ const k=id.slice(1); Store.days[k]?ups.push({fecha:k,datos:Store.days[k]}):dels.push(k); });
+      for(let i=0;i<ups.length;i+=200) await this.rest("POST","dias?on_conflict=user_id,fecha",ups.slice(i,i+200),{Prefer:"resolution=merge-duplicates,return=minimal"});
+      for(const k of dels) await this.rest("DELETE","dias?fecha=eq."+k);
+      ids.forEach(x=>this.dirty.delete(x)); this.saveDirty(); this.fails=0; this.lastOk=Date.now(); setSync("nube ✓",true);
+    }catch(e){ this.fails++; if(e.status===401&&!this.session){ this.busy=false; return; }
+      setSync("en el teléfono · reintentando",false); setTimeout(()=>this.flush(),Math.min(60000,2000*Math.pow(2,this.fails))); }
+    this.busy=false; if(this.dirty.size&&!this.fails) this.flush();
+  },
+  // Trae lo de la nube y lo mezcla con lo del teléfono (gana lo más reciente)
+  async pull(){
+    if(!this.session) return; this.pulling=true; setSync("sincronizando…",false);
+    try{
+      const pf=await this.rest("GET","perfiles?select=config");
+      const remoteCfg=pf&&pf[0]&&pf[0].config; const localCfgT=Store.config._t||0;
+      if(remoteCfg&&Object.keys(remoteCfg).length&&!this.dirty.has("config")&&(remoteCfg._t||0)>=localCfgT&&(remoteCfg.onb||!Store.config.onb)) Store.config=mergeConfig(remoteCfg);
+      else if(Store.config.onb||Object.keys(Store.days).length) this.dirty.add("config");
+      const remote={}; for(let off=0;;off+=1000){ const rows=await this.rest("GET",`dias?select=fecha,datos&order=fecha&limit=1000&offset=${off}`); (rows||[]).forEach(r=>remote[r.fecha]=r.datos); if(!rows||rows.length<1000) break; }
+      for(const k in remote){ const L=Store.days[k], R=remote[k]; if(this.dirty.has("d"+k)) continue; if(!L||(R._t||0)>(L._t||0)) Store.days[k]=R; else if((L._t||0)>(R._t||0)) this.dirty.add("d"+k); }
+      for(const k in Store.days) if(!(k in remote)) this.dirty.add("d"+k);
+      this.saveDirty(); Store.saveLocal(); this.lastOk=Date.now(); setSync("nube ✓",true);
+    }catch(e){ setSync("sin conexión · guardado aquí",false); }
+    this.pulling=false; Store.ready=true; this.flush();
+  },
+  async logout(){
+    try{ await this.flush(); }catch(e){}
+    try{ const t=this.session&&this.session.access_token; if(t) await fetch(SB_URL+"/auth/v1/logout",{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+t}}); }catch(e){}
+    this.session=null; this.saveSession(); this.dirty.clear(); this.saveDirty(); this.setSkip(false);
+    Store.config=clone(DEF_CONFIG); Store.days={}; try{ localStorage.removeItem(LS_KEY); }catch(e){}
+  }
+};
+
+// Cada cambio guarda su hora y se manda a la nube
+(function(){ const orig=Store.markDirty.bind(Store);
+  Store.markDirty=function(id){ const now=Date.now(); if(id==="config") this.config._t=now; else { const d=this.days[id.slice(1)]; if(d) d._t=now; } orig(id); Cloud.mark(id); };
+})();
+
+/* ---------- Pantalla de cuenta ---------- */
+let authMode="new";
+function openAuth(){ let el=$("#auth"); if(!el){ el=document.createElement("div"); el.id="auth"; document.body.appendChild(el); } el.className="onb on"; drawAuth(); }
+function closeAuth(){ const el=$("#auth"); if(el) el.className="onb"; }
+function drawAuth(msg){
+  const nw=authMode==="new"; const el=$("#auth");
+  el.innerHTML=`<div class="ob-wrap"><div class="ob-body">
+    <div class="au-logo"><span>💪</span></div>
+    <h2 style="text-align:center">Mi Tracker</h2><p class="mut" style="text-align:center">${nw?"Crea tu cuenta para guardar tu progreso en la nube y no perderlo nunca.":"Entra con tu cuenta y recupera todo tu progreso."}</p>
+    <div class="seg au-seg"><button data-au="new" class="${nw?"on":""}">Crear cuenta</button><button data-au="in" class="${nw?"":"on"}">Ya tengo cuenta</button></div>
+    <label class="f">Correo<input id="auE" type="email" inputmode="email" autocomplete="email" autocapitalize="off" placeholder="tu@correo.com"></label>
+    <label class="f" style="margin-top:10px">Contraseña<input id="auP" type="password" autocomplete="${nw?"new-password":"current-password"}" placeholder="${nw?"Mínimo 6 caracteres":"Tu contraseña"}"></label>
+    <div class="au-msg" id="auM">${msg||""}</div>
+    <button class="pri ob-next" id="auGo" style="margin-top:14px">${nw?"Crear cuenta":"Entrar"}</button>
+    ${nw?"":`<p class="mut small" style="text-align:center;margin-top:12px">¿Olvidaste tu contraseña? Pídele a quien te compartió la app que la restablezca.</p>`}
+    <button class="ghost au-skip" id="auSkip">Usar sin cuenta (solo en este teléfono)</button>
+    <p class="mut small" style="text-align:center;margin-top:6px">Tus datos son privados: solo tú los ves en la app.</p>
+  </div></div>`;
+  el.querySelectorAll("[data-au]").forEach(b=>b.onclick=()=>{ authMode=b.dataset.au; drawAuth(); });
+  $("#auSkip").onclick=()=>{ Cloud.setSkip(true); closeAuth(); render(); };
+  const go=async()=>{ const e=$("#auE").value.trim().toLowerCase(), p=$("#auP").value; const M=$("#auM");
+    if(!/^\S+@\S+\.\S+$/.test(e)){ M.textContent="Escribe un correo válido"; return; } if(p.length<6){ M.textContent="La contraseña necesita al menos 6 caracteres"; return; }
+    if(navigator.onLine===false){ M.textContent="Necesitas internet para entrar la primera vez"; return; }
+    const b=$("#auGo"); b.disabled=true; b.textContent=nw?"Creando…":"Entrando…"; M.textContent="";
+    try{ if(nw) await Cloud.signUp(e,p); else await Cloud.signIn(e,p);
+      Cloud.setSkip(false); Store.ready=false; closeAuth(); render(); await Cloud.pull(); render(); toast(nw?"Cuenta creada ✓":"¡Bienvenido de vuelta!"); }
+    catch(err){ b.disabled=false; b.textContent=nw?"Crear cuenta":"Entrar";
+      const c=err.code||""; M.textContent= c==="confirm"?"La cuenta se creó, pero falta activar el acceso sin confirmación en Supabase (ver instrucciones).":
+        /already|registered|exists/i.test(err.message+c)?"Ese correo ya tiene cuenta: toca «Ya tengo cuenta».":
+        /invalid.*(login|credentials)|invalid_credentials/i.test(err.message+c)?"Correo o contraseña incorrectos.":
+        /weak|password/i.test(c)?"Contraseña muy débil: usa al menos 6 caracteres.":
+        err.status===429?"Demasiados intentos. Espera unos minutos.":"No se pudo conectar. Revisa tu internet e inténtalo de nuevo."; } };
+  $("#auGo").onclick=go; $("#auP").addEventListener("keydown",e=>{ if(e.key==="Enter") go(); });
+}
+
+/* ---------- Cuenta dentro de Ajustes ---------- */
+function accountCard(){
+  if(!Cloud.enabled()) return "";
+  if(!Cloud.session) return `<div class="card"><h2>Cuenta</h2><p class="mut" style="margin-top:0">Ahora tus datos solo viven en este teléfono. Crea una cuenta para guardarlos en la nube.</p><button class="pri" id="acIn" style="width:100%">Crear cuenta o entrar</button></div>`;
+  const ago=Cloud.lastOk?Math.max(0,Math.round((Date.now()-Cloud.lastOk)/60000)):null;
+  return `<div class="card"><h2>Cuenta</h2><div class="ac-row"><div><b>${esc(Cloud.email()||"")}</b><span>${Cloud.dirty.size?"Pendiente de subir: "+Cloud.dirty.size+" cambio(s)":"Todo guardado en la nube"}${ago!=null?" · "+(ago<1?"hace un momento":"hace "+ago+" min"):""}</span></div><span class="ac-ok">${Cloud.dirty.size?"⏳":"☁️"}</span></div>
+    <div class="row" style="margin-top:10px"><button id="acSync">Sincronizar ahora</button><button class="del ghost" id="acOut">Cerrar sesión</button></div></div>`;
+}
+const _AJ_ICON_ADD=(AJ_ICON["Cuenta"]="☁️", AJ_SUB["Cuenta"]="Tu correo y la copia en la nube", AJ_ORDER.unshift("Cuenta"));
+function bindAccount(){
+  const a=$("#acIn"); if(a) a.onclick=()=>{ authMode="new"; openAuth(); };
+  const s=$("#acSync"); if(s) s.onclick=async()=>{ s.disabled=true; await Cloud.pull(); render(); toast("Sincronizado"); };
+  const o=$("#acOut"); if(o) o.onclick=()=>confirmBox("¿Cerrar sesión? Tus datos quedan guardados en tu cuenta y se borran de este teléfono.",async()=>{ await Cloud.logout(); onb=null; authMode="in"; render(); });
+}
+
+/* ---------- Arranque ---------- */
+Cloud.load();
+window.addEventListener("online",()=>Cloud.flush());
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") Cloud.flush(); });
+if(Cloud.enabled()&&Cloud.session){ Store.ready=false; setTimeout(async()=>{ await Cloud.pull(); render(); },0); }
 
 /* ================= PROGRESO ================= */
 function weekStats(mon){
@@ -2199,7 +2341,7 @@ window.addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); deferredP
 window.addEventListener("online",()=>{ if(Store.mode==="cloud") [...Store.dirty].forEach(id=>Store.flush(id)); });
 document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"&&Store.mode==="cloud") [...Store.dirty].forEach(id=>Store.flush(id)); });
 window.addEventListener("appinstalled",()=>{ deferredPrompt=null; toast("App instalada"); });
-Store.loadLocal(); Store.ready=!!(window.claude&&typeof window.claude.use==="function")?false:true; render();
+Store.loadLocal(); Store.ready=!!(window.claude&&typeof window.claude.use==="function")?false:!(Cloud.enabled()&&Cloud.session); render();
 (async()=>{ const ok=await Store.initCloud(); if(!ok&&Store.ready===false){ Store.ready=true; }
   if(ok){ Store.mode="cloud"; setSync("conectando…",false); Store.subscribe(()=>{ const a=document.activeElement; if(a&&["INPUT","TEXTAREA","SELECT"].includes(a.tagName)&&$("#app").contains(a)) return; if($("#modal").classList.contains("on")) return; render(); }); render(); }
   else { setSync("local",false); render(); } })();
@@ -2213,7 +2355,7 @@ function render(){
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===tab));
   $("#setB").classList.toggle("on",tab==="ajustes");
   const V={hoy:viewHoy,entreno:viewEntreno,comida:viewComida,cuerpo:viewCuerpo,progreso:viewProgreso,ajustes:viewAjustes};
-  $("#app").innerHTML=(V[tab]||viewHoy)(); bind(); maybeOnboard(); afterRender();
+  $("#app").innerHTML=(V[tab]||viewHoy)(); bind(); if(Cloud.needsLogin()){ if(!document.querySelector("#auth.on")) openAuth(); } else maybeOnboard(); afterRender();
 }
 function on(sel,ev,fn){ document.querySelectorAll("#app "+sel).forEach(el=>el.addEventListener(ev,e=>fn(el,e))); }
 const getPath=(p,o=getD())=>p.split(".").reduce((x,k)=>x&&x[k],o);

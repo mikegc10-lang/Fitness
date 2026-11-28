@@ -13,7 +13,9 @@ App para llevar tu plan físico: entrenos, sueño, agua, pasos, medidas, calorí
 Así abre como app, a pantalla completa, y funciona sin internet.
 
 ## Tus datos
-- Todo se guarda en tu teléfono. Nadie más los ve.
+- Creas una cuenta con tu correo y contraseña: tu progreso se guarda en la nube (Supabase) y también en tu teléfono, así que funciona sin internet y lo recuperas si cambias de celular.
+- Solo tú ves tus datos dentro de la app.
+- También puedes usarla sin cuenta: entonces todo vive solo en tu teléfono.
 - Haz un respaldo de vez en cuando: ⚙️ → Tus datos → Respaldo JSON.
 - Para cambiar tu meta: ⚙️ → 🎯 Mi meta.
 

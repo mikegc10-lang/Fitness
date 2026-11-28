@@ -1,6 +1,6 @@
 {
-  "name": "Mike Tracker — Plan Físico",
-  "short_name": "Mike Tracker",
+  "name": "Mi Tracker",
+  "short_name": "Mi Tracker",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -8,7 +8,17 @@
   "theme_color": "#0f1115",
   "lang": "es-MX",
   "icons": [
-    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
   ]
 }

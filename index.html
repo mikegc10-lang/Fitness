@@ -2237,7 +2237,7 @@ function drawAuth(msg){
     <button class="pri ob-next" id="auGo" style="margin-top:14px">${nw?"Crear cuenta":"Entrar"}</button>
     ${nw?"":`<p class="mut small" style="text-align:center;margin-top:12px">¿Olvidaste tu contraseña? Pídele a quien te compartió la app que la restablezca.</p>`}
     <button class="ghost au-skip" id="auSkip">Usar sin cuenta (solo en este teléfono)</button>
-    <p class="mut small" style="text-align:center;margin-top:6px">Tus datos son privados: solo tú los ves en la app.</p>
+    <p class="mut small" style="text-align:center;margin-top:6px">Dentro de la app solo tú ves tus datos. Quien administra Mi Tracker puede consultarlos para mejorarla; nunca se venden ni se comparten.</p>
   </div></div>`;
   el.querySelectorAll("[data-au]").forEach(b=>b.onclick=()=>{ authMode=b.dataset.au; drawAuth(); });
   $("#auSkip").onclick=()=>{ Cloud.setSkip(true); closeAuth(); render(); };

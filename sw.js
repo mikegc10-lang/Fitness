@@ -1,5 +1,5 @@
 // Sube el número de versión cada vez que cambies index.html para que los teléfonos descarguen la nueva
-const CACHE = "mi-tracker-v22";
+const CACHE = "mi-tracker-v23";
 const FILES = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./vendor/three.min.js"];
 // Guarda cada archivo por separado: si alguno falta, los demás sí quedan guardados para usar sin internet
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(f => c.add(f).catch(() => {}))))); self.skipWaiting(); });

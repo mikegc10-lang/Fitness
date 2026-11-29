@@ -423,6 +423,29 @@ body{display:flex;flex-direction:column;height:100vh;height:100dvh;padding:env(s
 header{position:relative;flex:none}
 #scroller{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 nav{position:relative;flex:none;bottom:auto}
+/* Actividades de hoy: cuadrícula de iconos */
+.at-sum{font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--ac)}
+.at-lbl{font-size:11.5px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.6px;margin:4px 0 7px}
+.at-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.at-grid.g3{grid-template-columns:repeat(3,1fr)}
+.at{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:82px;padding:10px 4px 8px;border-radius:16px;border:1.5px solid var(--line);background:var(--card2);text-align:center;animation:wkIn .35s cubic-bezier(.2,1.3,.4,1) both;transition:transform .15s,background .2s,border-color .2s}
+.at-ic{font-size:26px;line-height:1;transition:transform .3s cubic-bezier(.2,1.6,.4,1)}
+.at b{font-size:11.5px;font-weight:650;line-height:1.15;max-width:100%;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.at small{font-size:10.5px;color:var(--mut);font-weight:600}
+.at.on{border-color:var(--ac);background:var(--acs)}
+.at.on .at-ic{transform:scale(1.15) rotate(-6deg)}
+.at.on small{color:var(--ac)}
+.at.k-fuerza.on{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,transparent)}.at.k-fuerza.on small{color:var(--blue)}
+.at.k-suave.on{border-color:var(--ac)}
+.at.k-act.on{border-color:var(--vio);background:color-mix(in srgb,var(--vio) 13%,transparent)}.at.k-act.on small{color:var(--vio)}
+.at-ok{position:absolute;top:5px;right:6px;width:18px;height:18px;border-radius:50%;background:var(--ac);color:#fff;font-size:11px;font-style:normal;display:grid;place-items:center;animation:obPop .35s cubic-bezier(.2,1.6,.4,1) both}
+.at.k-fuerza .at-ok{background:var(--blue)}.at.k-act .at-ok{background:var(--vio)}
+.at-rest{display:block;width:100%;padding:11px;border-radius:14px;border:1.5px dashed var(--line);background:transparent;color:var(--mut);font-size:13.5px;font-weight:600}
+.at-rest.on{border-style:solid;border-color:var(--mut);background:var(--card2);color:var(--tx)}
+/* App fija en iPhone: el cuerpo no se mueve nunca; solo el contenido */
+html{height:100%;overflow:hidden}
+body{position:fixed;top:0;left:0;right:0;bottom:0;height:auto;width:auto;overflow:hidden}
+nav{flex:none;margin-top:auto}
 </style>
 </head>
 <body>
@@ -1788,10 +1811,19 @@ function viewHoy(){
   const slp=num(d.sleep), wat=num(d.water);
   items+=missionItem(ICO.drop,`Toma ${fmtU(c.goals.water,"vol")} ${unitOf("vol")} de agua`,wat!=null?`Llevas ${fmtU(wat,"vol")} ${unitOf("vol")}`:"Toca + vaso cuando tomes uno",wat!=null?wat/c.goals.water:0,"water");
   h+=`<div class="card hero"><div class="hero-hi">${hi}${nm?", "+esc(nm):""}</div><div class="hero-day">${DOWL[dow]} ${dt.getDate()} de ${["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"][dt.getMonth()]}</div>
-    <div class="mut small">${wn>0&&wn<=12?"Semana "+wn+" de 12 · ":""}${esc(t.name)}</div>
+    <div class="mut small">${wn>0&&wn<=(Store.config.weeks||12)?"Semana "+wn+" de "+(Store.config.weeks||12)+" · ":""}${esc(t.name)}</div>
     <div class="hero-lbl">Tu misión de hoy</div><div class="mission">${items}</div>
     <div class="hero-tip">${esc(TIPS[(dt.getDate()+dt.getMonth())%TIPS.length])}</div></div>`;
-  h+=`<div class="card"><h2>Actividades de hoy</h2><div class="chips">${ACT_ORDER.map(k=>{ const on=a.find(x=>x.t===k); return `<button class="chip ${on?"on":""}" data-act="${k}">${on&&k==="otro"?esc(actLabel(on)):ACTS[k].n}</button>`; }).join("")}</div></div>`;
+  { const tile=(k,j)=>{ const on=a.find(x=>x.t===k); const inf=k==="otro"?{ic:"➕",n:"Otra"}:actInfo(k); const kind=ACTS[k].k;
+      const nm=k==="otro"&&on?actLabel(on):kind==="fuerza"?ACTS[k].n.split(" · ").slice(1).join(" · ")||ACTS[k].n:inf.n;
+      const tag=kind==="fuerza"?"Pesas "+k:on&&on.min?on.min+" min":"";
+      return `<button class="at k-${kind} ${on?"on":""}" data-act="${k}" style="animation-delay:${j*30}ms"><span class="at-ic">${inf.ic}</span><b>${esc(nm)}</b>${tag?`<small>${esc(tag)}</small>`:""}${on?'<i class="at-ok">✓</i>':""}</button>`; };
+    const gym=ACT_ORDER.filter(k=>ACTS[k].k==="fuerza"), oth=ACT_ORDER.filter(k=>!["fuerza","desc"].includes(ACTS[k].k)&&k!=="otro");
+    const nOn=a.filter(x=>x.t!=="descanso").length, mins=a.reduce((s,x)=>s+(num(x.min)||0),0);
+    h+=`<div class="card"><h2>Actividades de hoy<span class="sp"></span><span class="at-sum">${nOn?nOn+(nOn>1?" actividades":" actividad")+(mins?" · "+mins+" min":""):"Toca lo que hiciste"}</span></h2>
+      <div class="at-lbl">Pesas</div><div class="at-grid g3">${gym.map(tile).join("")}</div>
+      <div class="at-lbl">Movimiento</div><div class="at-grid">${oth.map((k,j)=>tile(k,j+gym.length)).join("")}${tile("otro",oth.length+gym.length)}</div>
+      <button class="at-rest ${a.find(x=>x.t==="descanso")?"on":""}" data-act="descanso">😴 Hoy es día de descanso</button></div>`; }
   h+=`<div class="card"><h2>Sueño de anoche<span class="sp"></span><b style="text-transform:none;letter-spacing:0;color:var(--tx);font-size:16px">${slp!=null?fmtU(slp,"time")+" "+unitOf("time"):"— h"}</b></h2>
     <div class="grid2"><button class="tp" data-tp="bed"><span>Me dormí</span><b>${hour12(d.bed)||"Elegir hora"}</b></button><button class="tp" data-tp="wake"><span>Desperté</span><b>${hour12(d.wake)||"Elegir hora"}</b></button></div>
     <div class="mut small" style="margin:10px 0 5px">Calidad (1 mala · 5 excelente)</div>${lvlQ("q.sueno",(d.q||{}).sueno)}</div>`;

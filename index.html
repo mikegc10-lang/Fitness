@@ -729,7 +729,7 @@ body.dock-on .toast{bottom:calc(178px + env(safe-area-inset-bottom))}
 [data-theme=light] .gs-hint{color:#0e6b4a;background:#e3f4ec}
 [data-theme=light] .gs-pm button{background:#f1f5f3}
 [data-theme=light] .gs-plus,[data-theme=light] .gs-sw{color:#34413c}
-[data-theme=light] .fl svg{fill:#d9e1de}
+[data-theme=light] .fl:not(.on) svg{fill:#d9e1de}
 [data-theme=light] .gs-chip{background:#f1f5f3}
 [data-theme=light] .gs-chip.ok{background:#e8efec;color:#34413c;border-color:#e8efec}
 [data-theme=light] .gs-sm{color:#34413c}
@@ -747,7 +747,7 @@ body.dock-on .toast{bottom:calc(178px + env(safe-area-inset-bottom))}
 [data-theme=light] .gx-ib{background:#f1f5f3}
 [data-theme=light] .ga-ic{background:radial-gradient(circle at 35% 30%,#27413a,#f1f5f3 70%)}
 [data-theme=light] .gs-mode{background:#f1f5f3}
-[data-theme=light] .gs-mode.circ{background:linear-gradient(90deg,#172033,#f1f5f3)}
+[data-theme=light] .gs-mode.circ{background:linear-gradient(90deg,#e4ebff,#f1f5f3);border-color:#c9d6f5}
 [data-theme=light] .gs-rd i{background:#dfe7e4}
 [data-theme=light] .gs-tic{background:radial-gradient(circle at 35% 30%,#22403a,#f1f5f3 75%)}
 [data-theme=light] #dock .gr{color:#15201c}
@@ -760,7 +760,7 @@ body.dock-on .toast{bottom:calc(178px + env(safe-area-inset-bottom))}
 [data-theme=light] .gi-card.ph-rest{border-color:#c9d6f5}
 [data-theme=light] .gi-card.ph-work{background:#e6f6ee}
 [data-theme=light] .gi-rd{color:#34413c}
-[data-theme=light] .fl .o{fill:#d9e1de}
+[data-theme=light] .fl:not(.on) .o{fill:#d9e1de}
 [data-theme=light] .gi-bar{background:#e8efec}
 /* encabezado vivo */
 header{position:relative;overflow:hidden;transition:background .5s ease}
@@ -864,6 +864,55 @@ body[data-tab=hoy] #app>.card>h2{font-size:13px;letter-spacing:1.4px}
 body[data-tab=hoy] #app .mi{border:0;background:color-mix(in srgb,var(--card) 70%,transparent);box-shadow:none}
 body[data-tab=hoy] #app .tp,body[data-tab=hoy] #app .mrow4>button{border:0;background:color-mix(in srgb,var(--card) 75%,transparent);box-shadow:none}
 body[data-tab=hoy] #app .at{border-color:transparent;background:color-mix(in srgb,var(--card) 75%,transparent)}body[data-tab=hoy] #app .at.on{border-color:var(--ac)}
+/* ===== v15 ===== */
+html{background:var(--card)}
+html.pwa body{bottom:auto;height:100vh;height:100lvh}
+html.pwa nav{padding-bottom:max(env(safe-area-inset-bottom),12px)}
+.gs-card{touch-action:pan-y}
+.gs-stack{display:flex;flex-direction:column;gap:0}
+.gs-stack .gs-card{transition:opacity .3s,transform .3s,box-shadow .3s;margin:0}
+.gs-stack .gs-card.other{opacity:.78;transform:scale(.985)}
+.gs-stack .gs-card.now{box-shadow:0 0 0 2px var(--gx-ac),0 16px 40px rgba(19,165,113,.16)}
+.gs-stack .gs-card .gs-v{font-size:48px}
+.gs-stack .gs-card.other .gs-tip{display:none}
+.gs-chain{display:flex;align-items:center;gap:8px;padding:6px 26px;color:var(--gx-mu);font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+.gs-chain i{flex:1;height:2px;border-radius:1px;background:repeating-linear-gradient(90deg,var(--gx-ac) 0 6px,transparent 6px 11px);opacity:.6}
+.sl-l{animation:slL .32s cubic-bezier(.2,.9,.3,1)}.sl-r{animation:slR .32s cubic-bezier(.2,.9,.3,1)}
+@keyframes slL{from{opacity:0;transform:translateX(60%)}to{opacity:1;transform:none}}@keyframes slR{from{opacity:0;transform:translateX(-60%)}to{opacity:1;transform:none}}
+/* rayo que cae y enciende la última flama */
+.fl.f5{position:relative;overflow:visible}
+.fl .bolt{top:-46px;height:44px;width:18px;margin-left:-9px;opacity:0;animation:none!important}
+.fl.f5.on .bolt{opacity:0}
+.fl.strike .bolt{animation:strike .5s cubic-bezier(.6,0,.9,.6) forwards!important}
+@keyframes strike{0%{opacity:0;transform:translateY(-60px) scaleY(.4)}25%{opacity:1}62%{opacity:1;transform:translateY(22px) scaleY(1.15)}72%{opacity:.9;transform:translateY(24px) scaleY(.9)}100%{opacity:0;transform:translateY(26px) scaleY(.6)}}
+.fl.f5::after{content:"";position:absolute;left:50%;top:55%;width:10px;height:10px;margin:-5px;border-radius:50%;background:radial-gradient(circle,#fff 0,#85CED1 45%,transparent 70%);opacity:0;pointer-events:none}
+.fl.strike::after{animation:boom .6s .3s ease-out}
+@keyframes boom{0%{opacity:1;transform:scale(.5)}100%{opacity:0;transform:scale(7)}}
+.fl.f5.on svg:not(.bolt){filter:drop-shadow(0 0 6px rgba(133,206,209,.9))}
+.fl.f5.on.ign svg:not(.bolt){animation:ign5 .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes ign5{0%{transform:scale(.2) translateY(6px);opacity:0}60%{transform:scale(1.35)}100%{transform:none;opacity:1}}
+.fr2.flash .fr-row{animation:frFlash .5s .28s}
+@keyframes frFlash{0%,100%{filter:none}30%{filter:brightness(1.8) drop-shadow(0 0 10px #85CED1)}}
+.fr-ch.sky{animation:sky .6s ease-out}
+@keyframes sky{0%{transform:none}40%{transform:translateY(-6px) rotate(-6deg) scale(1.1)}100%{transform:none}}
+/* tarjetas compactas del circuito: todas caben en pantalla */
+.gs-stack .gs-card{padding:12px 14px 14px}
+.gs-stack .gs-eh{gap:10px}.gs-stack .gs-tic{display:none}
+.gs-stack .gs-eh h3{font-size:18px;line-height:1.15}
+.gs-stack .gs-meta{font-size:11.5px}
+.gs-stack .gs-card .gs-v{font-size:40px;min-width:50px}
+.gs-stack .gs-sb{margin:4px 0 2px}
+.gs-stack .gs-sw-h{display:none}
+.gs-stack .gs-tip,.gs-stack .gs-hint{display:none}
+.gs-stack .gs-fl{margin:2px 0}.gs-stack .gs-fl>span{display:none}.gs-stack .gs-fl>div{padding-top:22px}
+.gs-stack .fr-ch{width:32px;height:38px}.gs-stack .fl svg{width:24px;height:28px}
+.gs-stack .gs-chips{margin:6px 0}.gs-stack .gs-chip{padding:5px 10px;font-size:12px}
+.gs-stack .gs-go{padding:12px;font-size:15px}
+.gs-stack .gs-card.other .gs-go{background:transparent;color:var(--gx-ac);box-shadow:inset 0 0 0 1.5px var(--gx-ac)}
+.gs-stack .gs-chain{padding:2px 26px}
+.gs-stack .gs-card{gap:6px;row-gap:6px}.gs-stack .gs-card>*{margin-top:0!important;margin-bottom:0!important}
+.gs-stack .gs-fl>small{display:none}.gs-stack .gs-fl>div{padding-top:16px}
+.gs-stack .gs-sb{gap:10px}.gs-stack .gs-x{font-size:22px}
 </style>
 </head>
 <body>
@@ -3773,6 +3822,61 @@ const sessName=k=>(ACTS[k]?ACTS[k].n:k).replace(/^[A-Z0-9]{1,2}\s*·\s*/,"");
   on("[data-gxdel]","click",()=>confirmBox("¿Borrar la sesión de hoy?",()=>{ const d=day(cur,true); delete d.workout; d.acts=(d.acts||[]).filter(a=>!(ACTS[a.t]&&ACTS[a.t].k==="fuerza")); gxRestSet(null); gx.pick=true; saveDay(); render(); celebrate("bye"); }));
   fireAnimate(); }; })();
 (function(){ const base=afterRender; afterRender=function(){ base(); headerLive(); hoyFlow(); if(tab==="hoy") bindCheckin(); fireAnimate(); }; })();
+/* ===================== v15 ===================== */
+/* ---------- 1. Circuitos/superseries: todos los ejercicios del grupo en la misma pantalla ---------- */
+gx.flEx=gx.flEx||{};
+function gxGroupNow(w){ const C=w&&w.ex&&w.ex.length?gxCirc(w):null; if(!C||!C.ids||C.ids.length<2||!C.ids.includes(gx.ex)) return null; return C; }
+(function(){ const base=gxSession; gxSession=function(){
+  const w=getD().workout; let h; const keep0=gx.ex;
+  gx.flast.gxf=gx.flEx[gx.ex]; h=base(); gx.flEx[gx.ex]=gx.flast.gxf;
+  if(typeof intGet==="function"&&intGet()) return h;
+  const C=gxGroupNow(w); if(!C) return h;
+  const cut=s=>{ const a=s.indexOf('<div class="gs-card" key='), b=s.lastIndexOf('<div class="gs-close2"'); return a<0||b<0?null:[a,b]; };
+  const p=cut(h); if(!p) return h;
+  const keep=gx.ex, man=gx.manual, set=gx.set, sw=gx.sw; const cards={}; cards[keep]=h.slice(p[0],p[1]);
+  C.ids.forEach(i=>{ if(i===keep) return; gx.ex=i; gx.manual=true; gx.set=null; gx.sw=null; gx.flast.gxf=gx.flEx[i]; const hi=base(); gx.flEx[i]=gx.flast.gxf; const q=cut(hi); if(q) cards[i]=hi.slice(q[0],q[1]); });
+  gx.ex=keep; gx.manual=man; gx.set=set; gx.sw=sw; gx.flast.gxf=gx.flEx[keep];
+  const stack=`<div class="gs-stack" style="--n:${C.ids.length}">`+C.ids.map((i,k)=>(cards[i]||"").replace('<div class="gs-card"',`<div data-gxcard="${i}" class="gs-card ${i===keep?"now":"other"}"`)+(k<C.ids.length-1?'<div class="gs-chain" aria-hidden="true"><i></i><span>luego</span><i></i></div>':"")).join("")+`</div>`;
+  return h.slice(0,p[0])+stack+h.slice(p[1]); }; })();
+/* tocar cualquier tarjeta del grupo la vuelve la activa (antes de que corran los demás botones) */
+["pointerdown","click"].forEach(ev=>document.addEventListener(ev,e=>{ const c=e.target.closest&&e.target.closest("[data-gxcard]"); if(!c) return; const i=+c.dataset.gxcard;
+  if(i!==gx.ex){ gx.ex=i; gx.manual=true; gx.set=null; gx.sw=null; document.querySelectorAll("[data-gxcard]").forEach(x=>{ x.classList.toggle("now",+x.dataset.gxcard===i); x.classList.toggle("other",+x.dataset.gxcard!==i); }); } },true));
+
+/* ---------- 2. Deslizar horizontal entre ejercicios ---------- */
+(function(){ let x0=null,y0=null,dx=0,on=false,el=null,t0=0;
+  const can=()=>tab==="entreno"&&!gx.act&&!gx.pick&&getD().workout&&getD().workout.ex&&getD().workout.ex.length>1&&!(typeof intGet==="function"&&intGet());
+  document.addEventListener("pointerdown",e=>{ if(!can()||e.clientX<=34) return; const c=e.target.closest&&e.target.closest("#app .gs-card,#app .gs-stack"); if(!c) return;
+    if(e.target.closest("[data-gxv],[data-gav],input,textarea,select,.fl,.gs-chips")) return; x0=e.clientX; y0=e.clientY; dx=0; on=false; t0=Date.now(); el=c.closest(".gs-stack")||c; },{passive:true});
+  document.addEventListener("pointermove",e=>{ if(x0==null) return; dx=e.clientX-x0; const dy=Math.abs(e.clientY-y0);
+    if(!on&&Math.abs(dx)>14&&Math.abs(dx)>dy*1.4) on=true; if(!on&&dy>14){ x0=null; return; }
+    if(on&&el){ el.style.transition="none"; el.style.transform=`translateX(${dx*.55}px) rotate(${dx/90}deg)`; el.style.opacity=String(Math.max(.55,1-Math.abs(dx)/500)); } },{passive:true});
+  const end=()=>{ if(x0==null) return; x0=null; if(!el) return; const w=getD().workout, n=w.ex.length; const fast=Math.abs(dx)>45&&Date.now()-t0<260;
+    let to=null; if(on&&(Math.abs(dx)>80||fast)){ const C=gxGroupNow(w); const lo=C?Math.min(...C.ids):gx.ex, hi=C?Math.max(...C.ids):gx.ex; to=dx<0?hi+1:lo-1; if(to<0||to>=n) to=null; }
+    if(to==null){ el.style.transition="transform .3s cubic-bezier(.2,1.4,.4,1),opacity .3s"; el.style.transform=""; el.style.opacity=""; if(on) toast(dx<0?"Es el último ejercicio":"Es el primero"); }
+    else { el.style.transition="transform .18s ease-in,opacity .18s"; el.style.transform=`translateX(${dx<0?-110:110}%)`; el.style.opacity="0";
+      setTimeout(()=>{ gx.ex=to; gx.set=null; gx.sw=null; gx.manual=true; gx.slide=dx<0?"l":"r"; render(); },160); }
+    on=false; };
+  document.addEventListener("pointerup",end,{passive:true}); document.addEventListener("pointercancel",end,{passive:true}); })();
+(function(){ const base=afterRender; afterRender=function(){ base.apply(this,arguments);
+  if(gx.slide){ const c=document.querySelector("#app .gs-stack")||document.querySelector("#app .gs-card"); if(c) c.classList.add("sl-"+gx.slide); gx.slide=null; const s=document.querySelector("#app .gs-strip .gs-ex.on"); if(s) s.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"}); }
+  const now=document.querySelector("#app .gs-stack .gs-card.now"); if(now&&gx.lastNow!==gx.ex){ gx.lastNow=gx.ex; const r=now.getBoundingClientRect(); if(r.top<80||r.top>innerHeight*.55) now.scrollIntoView({block:"start",behavior:"smooth"}); }
+}; })();
+
+/* ---------- 3. Flamas: el rayo cae sobre la última y la enciende ---------- */
+function fireAnimate(){
+  document.querySelectorAll(".fr2[data-to]").forEach(fr=>{ const from=+fr.dataset.from, to=+fr.dataset.to; fr.removeAttribute("data-to"); const ch=fr.querySelector(".fr-ch"), shot=fr.querySelector(".fr-shot"), fl=[...fr.querySelectorAll(".fl")];
+    const seq=[]; if(to>from) for(let i=from+1;i<=to;i++) seq.push([i,true]); else for(let i=from;i>to;i--) seq.push([i,false]);
+    seq.forEach(([i,on],k)=>setTimeout(()=>{ const f=fl[i-1]; ch.classList.remove("cast","sky"); void ch.offsetWidth;
+      if(on&&i===5){ ch.classList.add("sky"); f.classList.remove("strike"); void f.offsetWidth; f.classList.add("strike"); fr.classList.add("flash");
+        setTimeout(()=>{ f.classList.add("on","ign"); },330); setTimeout(()=>{ f.classList.remove("strike"); fr.classList.remove("flash"); },900); return; }
+      ch.classList.add("cast");
+      if(on){ shot.className="fr-shot"+(i>=4?" blue":""); shot.style.setProperty("--x",(f.offsetLeft+f.offsetWidth/2)+"px"); void shot.offsetWidth; shot.classList.add("go");
+        setTimeout(()=>{ f.classList.add("on","ign"); if(i>=4){ ch.classList.add("blue"); ch.innerHTML=chispaSVG("live",true); } },220); }
+      else { f.classList.remove("on","ign","strike"); if(i===4){ ch.classList.remove("blue"); ch.innerHTML=chispaSVG("live",false); } } },k*300)); }); }
+
+/* ---------- 4. Pantalla: llenar el hueco inferior de iOS 26 ---------- */
+(function(){ const fix=()=>{ const st=matchMedia("(display-mode: standalone)").matches||navigator.standalone; document.documentElement.classList.toggle("pwa",!!st); };
+  fix(); addEventListener("resize",fix); })();
 
 /* ================= PROGRESO ================= */
 function weekStats(mon){

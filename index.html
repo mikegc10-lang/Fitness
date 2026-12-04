@@ -866,7 +866,8 @@ body[data-tab=hoy] #app .tp,body[data-tab=hoy] #app .mrow4>button{border:0;backg
 body[data-tab=hoy] #app .at{border-color:transparent;background:color-mix(in srgb,var(--card) 75%,transparent)}body[data-tab=hoy] #app .at.on{border-color:var(--ac)}
 /* ===== v15 ===== */
 html{background:var(--card)}
-html.pwa body{bottom:auto;height:100vh;height:100lvh}
+html.pwa,html.pwa body{height:100lvh;overflow:hidden}
+html.pwa body{position:relative;top:auto;left:auto;right:auto;bottom:auto}
 html.pwa nav{padding-bottom:max(env(safe-area-inset-bottom),12px)}
 .gs-card{touch-action:pan-y}
 .gs-stack{display:flex;flex-direction:column;gap:0}
@@ -913,6 +914,33 @@ html.pwa nav{padding-bottom:max(env(safe-area-inset-bottom),12px)}
 .gs-stack .gs-card{gap:6px;row-gap:6px}.gs-stack .gs-card>*{margin-top:0!important;margin-bottom:0!important}
 .gs-stack .gs-fl>small{display:none}.gs-stack .gs-fl>div{padding-top:16px}
 .gs-stack .gs-sb{gap:10px}.gs-stack .gs-x{font-size:22px}
+/* tira de ejercicios sin cortes */
+.gs-strip{padding:12px 6px 14px;margin:0 -6px;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+/* circuitos de 3+: filas compactas, todo en una pantalla */
+.gs-stack.many .gs-chain{display:none}
+.gs-stack.many{gap:8px}
+.gs-card.mini{display:grid!important;grid-template-columns:minmax(0,1fr) auto 46px;align-items:center;gap:8px!important;padding:10px 10px 10px 14px!important;transform:none!important;opacity:1!important}
+.gs-card.mini>*{display:none!important}
+.gs-card.mini>.gs-eh,.gs-card.mini>.gs-sb,.gs-card.mini>.gs-go,.gs-card.mini>.gs-fin{display:flex!important}
+.gs-card.mini .gs-eh .gx-ib,.gs-card.mini .gs-eh .gs-tic{display:none}
+.gs-card.mini .gs-eh h3{font-size:15px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gs-card.mini .gs-eh>div{min-width:0}
+.gs-card.mini .gs-meta{font-size:11px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.gs-card.mini .gs-sb{gap:4px!important;margin:0!important}
+.gs-card.mini .gs-v{font-size:26px!important;min-width:34px!important;letter-spacing:-1px}
+.gs-card.mini .gs-num>span:not(.gs-sw-h){font-size:9px}
+.gs-card.mini .gs-x{font-size:15px!important}
+.gs-card.mini .gs-plus,.gs-card.mini .gs-sw{display:none}
+.gs-card.mini .gs-go{width:46px;height:46px;padding:0!important;border-radius:50%;font-size:0!important;align-items:center;justify-content:center;background:transparent!important;box-shadow:inset 0 0 0 2px var(--gx-ac)!important}
+.gs-card.mini .gs-go::before{content:"✓";font-size:20px;color:var(--gx-ac);font-weight:800}
+.gs-card.mini .gs-go:active{background:var(--gx-ac)!important}.gs-card.mini .gs-go:active::before{color:#fff}
+.gs-card.mini>.gs-fin{grid-column:2/4;justify-content:flex-end}.gs-card.mini .gs-fin>*{display:none}.gs-card.mini .gs-fin .gs-fin-i{display:inline-flex}
+.gs-card.mini .gs-fin::after{content:"Completo";font-size:12px;font-weight:800;color:var(--gx-ac)}
+.gm-cs{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 2px}
+.gm-cs button{display:flex;flex-direction:column;align-items:flex-start;border-radius:14px;padding:8px 12px;min-height:0;border:1.5px solid var(--line);background:var(--card2)}
+.gm-cs button b{font-size:13.5px}.gm-cs button small{font-size:11px;color:var(--mut)}
+.gm-cs button.on{border-color:var(--ac);box-shadow:0 0 0 3px var(--acs)}
+.gm-cs .gm-new{justify-content:center;border-style:dashed;color:var(--ac);font-weight:700}
 </style>
 </head>
 <body>
@@ -3138,7 +3166,7 @@ function gxCirc(w){
   if(ids.every(i=>dn(i)>=w.ex[i].sets.length)) return {ids,N,round:N,next:null,done:true};
   const next=ids.find(i=>dn(i)===m&&w.ex[i].sets.length>m)??ids.find(i=>dn(i)<w.ex[i].sets.length);
   return {ids,N,round:Math.min(N,m+1),next,done:false}; }
-const gxModeName=w=>!w.mode||w.mode==="uno"?"Uno por uno":w.mode==="sup"?((w.pairs||[]).length>1?w.pairs.length+" superseries":"Superserie"):"Circuito";
+const gxModeName=w=>!w.mode||w.mode==="uno"?"Uno por uno":w.mode==="sup"?((w.pairs||[]).length>1?w.pairs.length+" superseries":"Superserie"):((w.circs||[]).length>1?w.circs.length+" circuitos":"Circuito");
 
 /* ---------- Pantalla 1: elegir rutina o actividad ---------- */
 function gxPicker(){
@@ -3192,7 +3220,7 @@ function gxSession(){
   let h=`<div class="gx"><div class="gs-top"><div class="gs-ring">${gxRing(plan?done/plan:0,46,9,"var(--gx-ac)")}<div><b>${done}</b><span>de ${plan}</span></div></div>
     <div class="gs-tt"><span class="gx-kick">${lib?"Libre":"Pesas"}</span><h2 class="gx-tt">${esc(title)}</h2><span class="gs-m">${live?"Llevas "+mins+" min":plan-done>0?"Faltan "+(plan-done)+" series":"¡Todo listo!"}</span></div>
     <button class="gx-ib" data-gxpick aria-label="Cambiar rutina">${GI.back}</button></div>
-    <button class="gs-mode ${C?"circ":""}" data-gxmode>${gi(!w.mode||w.mode==="uno"?"uno":w.mode==="sup"?"sup":"circ")}<span><b>${gxModeName(w)}</b>${C?`<small>${C.all?"Completo":(C.groups>1?"Par "+"ABCDEFGH"[C.gi]+" · ":"")+"Ronda "+C.round+" de "+C.N}</small>`:"<small>Cambiar a circuito o superserie</small>"}</span>${C?`<span class="gs-rd">${[...Array(C.N)].map((_,i)=>`<i class="${i<C.round-(C.done?0:1)||C.done?"ok":i===C.round-1?"now":""}"></i>`).join("")}</span>`:""}</button>`;
+    <button class="gs-mode ${C?"circ":""}" data-gxmode>${gi(!w.mode||w.mode==="uno"?"uno":w.mode==="sup"?"sup":"circ")}<span><b>${gxModeName(w)}</b>${C?`<small>${C.all?"Completo":(C.groups>1?(w.mode==="circ"?"Circuito ":"Par ")+"ABCDEFGH"[C.gi]+" · ":"")+"Ronda "+C.round+" de "+C.N}</small>`:"<small>Cambiar a circuito o superserie</small>"}</span>${C?`<span class="gs-rd">${[...Array(C.N)].map((_,i)=>`<i class="${i<C.round-(C.done?0:1)||C.done?"ok":i===C.round-1?"now":""}"></i>`).join("")}</span>`:""}</button>`;
   const inC=i=>C&&C.ids.includes(i);
   h+=`<div class="gs-strip ${C?"circ":""}">${ex.map((e,i)=>{ const dn=e.sets.filter(gxDone).length, all=e.sets.length; const ord=C?C.ids.indexOf(i):-1;
     return `${C&&C.grp[i]!=null&&C.grp[i]===C.grp[i-1]?'<span class="gs-link" aria-hidden="true"></span>':""}<button class="gs-ex ${i===gx.ex?"on":""} ${all&&dn>=all?"ok":""} ${inC(i)?"in":""}" data-gxex="${i}" aria-label="${esc(e.n)}">${gxRing(all?dn/all:0,25,4,i===gx.ex?"var(--gx-ac)":"var(--gx-mu)")}<b>${all&&dn>=all?"✓":esc(gxIni(e.n))}</b>${C&&C.lab[i]?`<em class="g${C.grp[i]}">${C.lab[i]}</em>`:""}</button>`; }).join("")}<button class="gs-ex add" data-gxadd aria-label="Agregar ejercicio"><b>+</b></button></div>`;
@@ -3200,7 +3228,7 @@ function gxSession(){
   const e=ex[gx.ex], ei=gx.ex, t=gxType(e), wu=exUnit(e), si=gxCurSet(e);
   const hist=lastSessions(e.n,cur,1)[0]; const prev=hist?hist.e.sets.filter(gxDone).map(s=>gxFmtSet(hist.e,s)).join(" · "):"";
   const tEx=(c.templates[w.tpl]||[]).find(x=>x.n===e.n); const hint=t==="kg"&&tEx?progressHint(Object.assign({},tEx),lastSessions(e.n,cur,2)):null;
-  h+=`<div class="gs-card" key="${ei}"><div class="gs-eh"><span class="gs-tic">${GI[t]}</span><div><h3 class="gx-tt">${esc(e.n)}</h3><span class="gs-meta">${C&&inC(ei)?(C.groups>1?"Par "+"ABCDEFGH"[C.gi]+" · ":"Estación "+(C.ids.indexOf(ei)+1)+" de "+C.ids.length+" · "):""}${tEx?"Meta "+tEx.s+" × "+tEx.lo+(tEx.hi!==tEx.lo?"–"+tEx.hi:"")+(t==="seg"?" s":"")+" · ":""}${prev?"La vez pasada "+esc(prev):"Primera vez"}</span></div>
+  h+=`<div class="gs-card" key="${ei}"><div class="gs-eh"><span class="gs-tic">${GI[t]}</span><div><h3 class="gx-tt">${esc(e.n)}</h3><span class="gs-meta">${C&&inC(ei)?(C.groups>1?(w.mode==="circ"?"Circuito ":"Par ")+"ABCDEFGH"[C.gi]+" · ":"Estación "+(C.ids.indexOf(ei)+1)+" de "+C.ids.length+" · "):""}${tEx?"Meta "+tEx.s+" × "+tEx.lo+(tEx.hi!==tEx.lo?"–"+tEx.hi:"")+(t==="seg"?" s":"")+" · ":""}${prev?"La vez pasada "+esc(prev):"Primera vez"}</span></div>
       <button class="gx-ib" data-gxmenu aria-label="Opciones del ejercicio">${GI.menu}</button></div>
     ${hint&&hint.cls!=="keep"?`<div class="gs-hint">${gi("spark")}${esc(hint.t)}</div>`:""}`;
   if(si==null){
@@ -3836,11 +3864,13 @@ function gxGroupNow(w){ const C=w&&w.ex&&w.ex.length?gxCirc(w):null; if(!C||!C.i
   const keep=gx.ex, man=gx.manual, set=gx.set, sw=gx.sw; const cards={}; cards[keep]=h.slice(p[0],p[1]);
   C.ids.forEach(i=>{ if(i===keep) return; gx.ex=i; gx.manual=true; gx.set=null; gx.sw=null; gx.flast.gxf=gx.flEx[i]; const hi=base(); gx.flEx[i]=gx.flast.gxf; const q=cut(hi); if(q) cards[i]=hi.slice(q[0],q[1]); });
   gx.ex=keep; gx.manual=man; gx.set=set; gx.sw=sw; gx.flast.gxf=gx.flEx[keep];
-  const stack=`<div class="gs-stack" style="--n:${C.ids.length}">`+C.ids.map((i,k)=>(cards[i]||"").replace('<div class="gs-card"',`<div data-gxcard="${i}" class="gs-card ${i===keep?"now":"other"}"`)+(k<C.ids.length-1?'<div class="gs-chain" aria-hidden="true"><i></i><span>luego</span><i></i></div>':"")).join("")+`</div>`;
+  const stack=`<div class="gs-stack ${C.ids.length>=3?"many":""}" style="--n:${C.ids.length}">`+C.ids.map((i,k)=>(cards[i]||"").replace('<div class="gs-card"',`<div data-gxcard="${i}" class="gs-card ${i===keep?"now":"other"+(C.ids.length>=3?" mini":"")}"`)+(k<C.ids.length-1?'<div class="gs-chain" aria-hidden="true"><i></i><span>luego</span><i></i></div>':"")).join("")+`</div>`;
   return h.slice(0,p[0])+stack+h.slice(p[1]); }; })();
 /* tocar cualquier tarjeta del grupo la vuelve la activa (antes de que corran los demás botones) */
 ["pointerdown","click"].forEach(ev=>document.addEventListener(ev,e=>{ const c=e.target.closest&&e.target.closest("[data-gxcard]"); if(!c) return; const i=+c.dataset.gxcard;
-  if(i!==gx.ex){ gx.ex=i; gx.manual=true; gx.set=null; gx.sw=null; document.querySelectorAll("[data-gxcard]").forEach(x=>{ x.classList.toggle("now",+x.dataset.gxcard===i); x.classList.toggle("other",+x.dataset.gxcard!==i); }); } },true));
+  if(i!==gx.ex){ gx.ex=i; gx.manual=true; gx.set=null; gx.sw=null;
+    if(c.classList.contains("mini")){ if(ev==="click"&&e.target.closest(".gs-eh")){ e.stopPropagation(); e.preventDefault(); render(); } return; }
+    document.querySelectorAll("[data-gxcard]").forEach(x=>{ x.classList.toggle("now",+x.dataset.gxcard===i); x.classList.toggle("other",+x.dataset.gxcard!==i); }); } },true));
 
 /* ---------- 2. Deslizar horizontal entre ejercicios ---------- */
 (function(){ let x0=null,y0=null,dx=0,on=false,el=null,t0=0;
@@ -3851,8 +3881,9 @@ function gxGroupNow(w){ const C=w&&w.ex&&w.ex.length?gxCirc(w):null; if(!C||!C.i
     if(!on&&Math.abs(dx)>14&&Math.abs(dx)>dy*1.4) on=true; if(!on&&dy>14){ x0=null; return; }
     if(on&&el){ el.style.transition="none"; el.style.transform=`translateX(${dx*.55}px) rotate(${dx/90}deg)`; el.style.opacity=String(Math.max(.55,1-Math.abs(dx)/500)); } },{passive:true});
   const end=()=>{ if(x0==null) return; x0=null; if(!el) return; const w=getD().workout, n=w.ex.length; const fast=Math.abs(dx)>45&&Date.now()-t0<260;
-    let to=null; if(on&&(Math.abs(dx)>80||fast)){ const C=gxGroupNow(w); const lo=C?Math.min(...C.ids):gx.ex, hi=C?Math.max(...C.ids):gx.ex; to=dx<0?hi+1:lo-1; if(to<0||to>=n) to=null; }
-    if(to==null){ el.style.transition="transform .3s cubic-bezier(.2,1.4,.4,1),opacity .3s"; el.style.transform=""; el.style.opacity=""; if(on) toast(dx<0?"Es el último ejercicio":"Es el primero"); }
+    let to=null; if(on&&(Math.abs(dx)>80||fast)){ const P=gxPages(w); const pi=P.findIndex(p=>p.includes(gx.ex)); const np=P[pi+(dx<0?1:-1)];
+      if(np){ const dn=i=>w.ex[i].sets.filter(gxDone).length; to=np.find(i=>dn(i)<w.ex[i].sets.length&&dn(i)===Math.min(...np.map(dn)))??np[0]; } }
+    if(to==null){ el.style.transition="transform .3s cubic-bezier(.2,1.4,.4,1),opacity .3s"; el.style.transform=""; el.style.opacity=""; if(on) toast(dx<0?"Ya no hay más a la derecha":"Ya no hay más a la izquierda"); }
     else { el.style.transition="transform .18s ease-in,opacity .18s"; el.style.transform=`translateX(${dx<0?-110:110}%)`; el.style.opacity="0";
       setTimeout(()=>{ gx.ex=to; gx.set=null; gx.sw=null; gx.manual=true; gx.slide=dx<0?"l":"r"; render(); },160); }
     on=false; };
@@ -3877,6 +3908,49 @@ function fireAnimate(){
 /* ---------- 4. Pantalla: llenar el hueco inferior de iOS 26 ---------- */
 (function(){ const fix=()=>{ const st=matchMedia("(display-mode: standalone)").matches||navigator.standalone; document.documentElement.classList.toggle("pwa",!!st); };
   fix(); addEventListener("resize",fix); })();
+
+/* ---------- 5. Varios circuitos ---------- */
+function gxGroups(w){ if(!w||!w.mode||w.mode==="uno") return [];
+  const G=w.mode==="sup"?(w.pairs&&w.pairs.length?w.pairs:(w.circ?[w.circ]:[])):(w.circs&&w.circs.length?w.circs:(w.circ?[w.circ]:[]));
+  return G.map(g=>g.map(n=>w.ex.findIndex(e=>e.n===n)).filter(i=>i>=0)).filter(g=>g.length>=2); }
+function gxPages(w){ const G=gxGroups(w), P=[], seen=new Set(); for(let i=0;i<w.ex.length;i++){ if(seen.has(i)) continue; const g=G.find(g=>g.includes(i)); if(g){ g.forEach(x=>seen.add(x)); P.push(g); } else { seen.add(i); P.push([i]); } } return P; }
+function gxModeSheet(){
+  const w=day(cur,true).workout; let mode=w.mode||"uno"; const names=w.ex.map(e=>e.n);
+  let circs=(w.circs&&w.circs.length?w.circs:(w.circ&&w.circ.length?[w.circ]:[names])).map(g=>g.slice()); let cc=0;
+  let pairs=(w.pairs||[]).map(p=>p.slice()); if(mode==="sup"&&!pairs.length&&w.circ) pairs=[w.circ.slice(0,2)];
+  let N=Math.max(1,...w.ex.map(e=>e.sets.length)); let rr=w.rr??90, sr=w.sr??0; const L="ABCDEFGH";
+  const split=k=>{ const per=Math.ceil(names.length/k); circs=[]; for(let i=0;i<k;i++){ const g=names.slice(i*per,(i+1)*per); if(g.length) circs.push(g); } cc=0; };
+  const draw=()=>{ const el=$("#gmBody"); if(!el) return;
+    const labOf=n=>{ const G=mode==="sup"?pairs:circs; for(let k=0;k<G.length;k++){ const j=G[k].indexOf(n); if(j>=0) return (mode==="sup"||G.length>1?L[k]:"")+(j+1); } return ""; };
+    const grpOf=n=>{ const G=mode==="sup"?pairs:circs; return G.findIndex(g=>g.includes(n)); };
+    el.innerHTML=`<div class="gt-list">${[["uno","Uno por uno","Todas las series de un ejercicio y luego el siguiente"],["sup","Superseries","Pares de ejercicios alternados; arma los que quieras"],["circ","Circuitos","Uno o varios circuitos, por rondas"]].map(([k,n,dd],i)=>`<button class="gt ${mode===k?"on":""}" data-gmm="${k}" style="animation-delay:${i*50}ms"><span class="gi big">${GI[k]}</span><b>${n}</b><small>${dd}</small></button>`).join("")}</div>
+      ${mode==="uno"?"":`${mode==="circ"?`<div class="gm-row"><span>Dividir la rutina en</span><div class="gm-pills">${[1,2,3,4].filter(k=>k===1||names.length>=k*2).map(k=>`<button class="${circs.length===k&&circs.every(g=>g.length>=2)?"on":""}" data-gmk="${k}">${k}</button>`).join("")}</div></div>
+        <div class="gm-cs">${circs.map((g,k)=>`<button class="p${L[k]} ${k===cc?"on":""}" data-gmc="${k}"><b>Circuito ${L[k]}</b><small>${g.length} ejercicio${g.length===1?"":"s"}</small></button>`).join("")}<button class="gm-new" data-gmc="new">+ Otro</button></div>`:""}
+      <div class="mut small" style="margin:10px 0 6px">${mode==="sup"?"Toca los ejercicios de dos en dos para formar pares (A1+A2, B1+B2…)":"Toca un ejercicio para sumarlo o quitarlo del circuito "+L[cc]}</div>
+      <div class="gm-ex">${w.ex.map(e=>{ const l=labOf(e.n), g=grpOf(e.n); return `<button class="${l?"on p"+L[Math.max(0,g)]:""}" data-gme="${esc(e.n)}"><em>${l}</em>${esc(e.n)}</button>`; }).join("")}</div>
+      ${mode==="sup"&&pairs.length?`<div class="gm-pairs">${pairs.map((p,k)=>`<span class="p${L[k]}">${L[k]} · ${esc(p.map(n=>n.split(" ")[0]).join(" + "))}${p.length<2?" + …":""}</span>`).join("")}</div>`:""}
+      <div class="gm-row"><span>Rondas</span><div class="gm-pills">${[2,3,4,5].map(n=>`<button class="${N===n?"on":""}" data-gmn="${n}">${n}</button>`).join("")}</div></div>
+      <div class="gm-row"><span>Descanso entre rondas</span><div class="gm-pills">${[0,60,90,120,180].map(n=>`<button class="${rr===n?"on":""}" data-gmr="${n}">${n?fmtRest(n):"No"}</button>`).join("")}</div></div>
+      <div class="gm-row"><span>Entre ejercicios</span><div class="gm-pills">${[0,10,15,30].map(n=>`<button class="${sr===n?"on":""}" data-gms="${n}">${n?n+" s":"Seguido"}</button>`).join("")}</div></div>`}`;
+    el.querySelectorAll("[data-gmm]").forEach(b=>b.onclick=()=>{ mode=b.dataset.gmm; draw(); });
+    el.querySelectorAll("[data-gmk]").forEach(b=>b.onclick=()=>{ split(+b.dataset.gmk); draw(); });
+    el.querySelectorAll("[data-gmc]").forEach(b=>b.onclick=()=>{ if(b.dataset.gmc==="new"){ if(circs.length>=8) return; circs=circs.filter(g=>g.length); circs.push([]); cc=circs.length-1; } else cc=+b.dataset.gmc; draw(); });
+    el.querySelectorAll("[data-gme]").forEach(b=>b.onclick=()=>{ const n=b.dataset.gme;
+      if(mode==="sup"){ const k=pairs.findIndex(p=>p.includes(n)); if(k>=0){ pairs[k]=pairs[k].filter(x=>x!==n); if(!pairs[k].length) pairs.splice(k,1); } else { const open=pairs.find(p=>p.length<2); if(open) open.push(n); else pairs.push([n]); } }
+      else { const k=circs.findIndex(g=>g.includes(n)); if(k>=0){ circs[k]=circs[k].filter(x=>x!==n); } else { if(!circs[cc]) circs[cc]=[]; circs[cc].push(n); }
+        const cur0=circs[cc]; circs=circs.filter(g=>g.length||g===cur0); cc=Math.max(0,circs.indexOf(cur0)); if(!circs.length){ circs=[[]]; cc=0; } } draw(); });
+    el.querySelectorAll("[data-gmn]").forEach(b=>b.onclick=()=>{ N=+b.dataset.gmn; draw(); });
+    el.querySelectorAll("[data-gmr]").forEach(b=>b.onclick=()=>{ rr=+b.dataset.gmr; draw(); });
+    el.querySelectorAll("[data-gms]").forEach(b=>b.onclick=()=>{ sr=+b.dataset.gms; draw(); }); };
+  openModal(`<h3 style="margin-top:0">¿Cómo vas a entrenar?</h3><div id="gmBody"></div><div class="row end" style="margin-top:14px"><button id="gmX">Cancelar</button><button class="pri" id="gmOk">Listo</button></div>`,"glass");
+  draw(); $("#gmX").onclick=closeModal;
+  $("#gmOk").onclick=()=>{ const P=pairs.filter(p=>p.length===2), CS=circs.filter(g=>g.length>=2);
+    if(mode==="sup"&&!P.length){ toast("Forma al menos un par"); return; } if(mode==="circ"&&!CS.length){ toast("Cada circuito necesita al menos 2 ejercicios"); return; }
+    w.mode=mode; delete w.circ; delete w.circs; delete w.pairs;
+    if(mode!=="uno"){ const nm=mode==="sup"?P.flat():CS.flat(); if(mode==="sup") w.pairs=P; else w.circs=CS; w.rr=rr; w.sr=sr;
+      nm.forEach(n=>{ const e=w.ex.find(x=>x.n===n); if(!e) return; while(e.sets.length<N){ const l=e.sets[e.sets.length-1]||{}; const o={}; if(l.w!=null) o.w=l.w; if(l.d!=null) o.d=l.d; e.sets.push(o); } while(e.sets.length>N&&!gxDone(e.sets[e.sets.length-1])) e.sets.pop(); }); }
+    gx.manual=false; gx.set=null; saveDay(); closeModal(); toast(gxModeName(w)+(mode==="uno"?"":" · "+N+" rondas")); render(); };
+}
 
 /* ================= PROGRESO ================= */
 function weekStats(mon){
